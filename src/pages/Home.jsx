@@ -1,8 +1,25 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+
+import ProductQuickView from "../components/products/ProductQuickView";
+import CartDrawer from "../components/cart/CartDrawer";
+
+import { addToCart } from "../features/cart/cartSlice";
+import {
+  addToWishlist,
+  removeFromWishlist,
+} from "../features/wishlist/wishlistSlice";
+
+import formatPrice from "../utils/formatPrice";
 
 const categories = [
-  { name: "Fashion", number: "01", image: "photo-1483985988355-763728e1935b" },
+  {
+    name: "Fashion",
+    number: "01",
+    image: "photo-1483985988355-763728e1935b",
+  },
   {
     name: "Accessories",
     number: "02",
@@ -13,42 +30,46 @@ const categories = [
     number: "03",
     image: "photo-1494438639946-1ebd1d20bf85",
   },
-  { name: "Footwear", number: "04", image: "photo-1542291026-7eec264c27ff" },
+  {
+    name: "Footwear",
+    number: "04",
+    image: "photo-1542291026-7eec264c27ff",
+  },
 ];
 
 const products = [
   {
-    id: 1,
+    id: "featured-1",
     name: "Essential Everyday Bag",
     category: "Accessories",
-    price: 129,
+    price: 2499,
     rating: 4.8,
     image: "photo-1548036328-c9fa89d128fa",
     label: "BESTSELLER",
   },
   {
-    id: 2,
+    id: "featured-2",
     name: "Minimal Classic Watch",
     category: "Lifestyle",
-    price: 189,
+    price: 3299,
     rating: 4.9,
     image: "photo-1524592094714-0f0654e20314",
     label: "POPULAR",
   },
   {
-    id: 3,
+    id: "featured-3",
     name: "Modern Street Sneakers",
     category: "Footwear",
-    price: 99,
+    price: 2199,
     rating: 4.7,
     image: "photo-1542291026-7eec264c27ff",
     label: "NEW",
   },
   {
-    id: 4,
+    id: "featured-4",
     name: "Premium Sunglasses",
     category: "Accessories",
-    price: 79,
+    price: 1499,
     rating: 4.8,
     image: "photo-1511499767150-a48a237f0083",
     label: "TRENDING",
@@ -56,6 +77,40 @@ const products = [
 ];
 
 function Home() {
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [selectedCartProduct, setSelectedCartProduct] = useState(null);
+
+  const dispatch = useDispatch();
+
+  const wishlistItems = useSelector((state) => state.wishlist.wishlistItems);
+
+  const handleToggleWishlist = (product) => {
+    const isAlreadyWishlisted = wishlistItems.some(
+      (item) => item.id === product.id,
+    );
+
+    if (isAlreadyWishlisted) {
+      dispatch(removeFromWishlist(product.id));
+    } else {
+      dispatch(addToWishlist(product));
+    }
+  };
+
+  const handleAddToCart = (product) => {
+    dispatch(addToCart(product));
+    setSelectedCartProduct(product);
+    setIsCartOpen(true);
+    setSelectedProduct(null);
+  };
+
+  const openProductQuickView = (product) => {
+    setSelectedProduct({
+      ...product,
+      image: `https://images.unsplash.com/${product.image}?w=1000&auto=format&fit=crop&q=85`,
+    });
+  };
+
   return (
     <div className="space-y-24">
       {/* Hero Section */}
@@ -103,6 +158,7 @@ function Home() {
                   Products
                 </p>
               </div>
+
               <div>
                 <p className="text-2xl font-semibold text-neutral-900 dark:text-white">
                   4.9/5
@@ -120,11 +176,14 @@ function Home() {
               alt="Premium fashion collection"
               className="absolute inset-0 h-full w-full object-cover"
             />
+
             <div className="absolute inset-0 bg-black/5" />
+
             <div className="absolute bottom-7 right-7 bg-white/90 px-5 py-4 backdrop-blur dark:bg-black/70">
               <p className="text-xs tracking-widest text-neutral-500 dark:text-neutral-300">
                 CURATED FOR YOU
               </p>
+
               <p className="mt-1 text-lg font-medium text-neutral-900 dark:text-white">
                 Timeless Essentials
               </p>
@@ -140,6 +199,7 @@ function Home() {
             <p className="text-xs font-semibold tracking-[0.25em] text-neutral-500 dark:text-neutral-400">
               EXPLORE OUR WORLD
             </p>
+
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white sm:text-4xl">
               Shop by Category
             </h2>
@@ -173,10 +233,12 @@ function Home() {
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
                 <div>
                   <p className="text-xs text-white/70">{category.number}</p>
+
                   <h3 className="mt-1 text-xl font-medium text-white">
                     {category.name}
                   </h3>
                 </div>
+
                 <ArrowUpRight className="text-white transition group-hover:-translate-y-1 group-hover:translate-x-1" />
               </div>
             </Link>
@@ -191,6 +253,7 @@ function Home() {
             <p className="text-xs font-semibold tracking-[0.25em] text-neutral-500 dark:text-neutral-400">
               HANDPICKED FOR YOU
             </p>
+
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white sm:text-4xl">
               Featured Products
             </h2>
@@ -206,35 +269,43 @@ function Home() {
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
           {products.map((product) => (
-            <Link
-              to={`/products/${product.id}`}
-              key={product.id}
-              className="group"
-            >
-              <div className="relative aspect-4/5 overflow-hidden bg-neutral-100 dark:bg-[#222222]">
-                <img
-                  src={`https://images.unsplash.com/${product.image}?w=600&auto=format&fit=crop&q=80`}
-                  alt={product.name}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
+            <div key={product.id} className="group cursor-pointer">
+              {/* Product Image */}
+              <button
+                type="button"
+                onClick={() => openProductQuickView(product)}
+                className="block w-full text-left"
+              >
+                <div className="relative aspect-4/5 overflow-hidden bg-neutral-100 dark:bg-[#222222]">
+                  <img
+                    src={`https://images.unsplash.com/${product.image}?w=600&auto=format&fit=crop&q=80`}
+                    alt={product.name}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
 
-                <span className="absolute left-3 top-3 bg-white px-3 py-2 text-[9px] font-semibold tracking-widest text-neutral-900 dark:bg-black dark:text-white">
-                  {product.label}
-                </span>
-              </div>
+                  <span className="absolute left-3 top-3 bg-white px-3 py-2 text-[9px] font-semibold tracking-widest text-neutral-900 dark:bg-black dark:text-white">
+                    {product.label}
+                  </span>
+                </div>
+              </button>
 
+              {/* Product Details */}
               <div className="mt-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {product.category}
                 </p>
 
-                <h3 className="mt-1 text-sm font-medium text-neutral-900 dark:text-white sm:text-base">
+                <button
+                  type="button"
+                  onClick={() => openProductQuickView(product)}
+                  className="mt-1 text-left text-sm font-medium text-neutral-900 transition hover:text-purple-600 dark:text-white sm:text-base"
+                >
                   {product.name}
-                </h3>
+                </button>
 
                 <div className="mt-2 flex items-center justify-between">
                   <p className="font-semibold text-neutral-900 dark:text-white">
-                    ${product.price}
+                    {formatPrice(product.price)}
                   </p>
 
                   <span className="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -243,7 +314,7 @@ function Home() {
                   </span>
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </section>
@@ -319,6 +390,24 @@ function Home() {
           </button>
         </form>
       </section>
+
+      {/* Cart Drawer */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        product={selectedCartProduct}
+      />
+
+      {/* Product Quick View */}
+      <ProductQuickView
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onAddToCart={handleAddToCart}
+        onToggleWishlist={handleToggleWishlist}
+        isWishlisted={wishlistItems.some(
+          (item) => item.id === selectedProduct?.id,
+        )}
+      />
     </div>
   );
 }
