@@ -1,5 +1,7 @@
+
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 
 import MainLayout from "./components/layout/MainLayout";
 
@@ -21,7 +23,30 @@ function App() {
         v7_relativeSplatPath: true,
       }}
     >
-      <Suspense fallback={<p className="p-10 text-center">Loading...</p>}>
+      {/* Toast popup configuration */}
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 2500,
+          style: {
+            background: "#ffffff",
+            color: "#171717",
+            borderRadius: "12px",
+            fontSize: "14px",
+            fontWeight: "500",
+          },
+          success: {
+            iconTheme: {
+              primary: "#16a34a",
+              secondary: "#ffffff",
+            },
+          },
+        }}
+      />
+
+      <Suspense
+        fallback={<p className="p-10 text-center">Loading...</p>}
+      >
         <Routes>
           <Route path="/" element={<MainLayout />}>
             <Route index element={<Home />} />

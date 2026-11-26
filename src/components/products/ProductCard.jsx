@@ -1,6 +1,6 @@
-
 import { Heart, ShoppingBag, Star } from "lucide-react";
 import formatPrice from "../../utils/formatPrice";
+import toast from "react-hot-toast";
 
 const ProductCard = ({
   product,
@@ -9,6 +9,21 @@ const ProductCard = ({
   onToggleWishlist,
   isWishlisted = false,
 }) => {
+  const handleAddToCart = () => {
+    onAddToCart?.(product);
+    toast.success("Product added to cart!");
+  };
+
+  const handleToggleWishlist = () => {
+    onToggleWishlist?.(product);
+
+    if (isWishlisted) {
+      toast.success("Removed from wishlist!");
+    } else {
+      toast.success("Added to wishlist!");
+    }
+  };
+
   return (
     <div className="group overflow-hidden rounded-2xl bg-white dark:bg-neutral-900">
       <div className="relative overflow-hidden rounded-2xl bg-gray-100 dark:bg-neutral-800">
@@ -32,16 +47,14 @@ const ProductCard = ({
 
         <button
           type="button"
-          onClick={() => onToggleWishlist?.(product)}
+          onClick={handleToggleWishlist}
           aria-label="Toggle wishlist"
           className="absolute right-4 top-4 rounded-full bg-white p-2 shadow-md transition hover:scale-110"
         >
           <Heart
             size={19}
             className={
-              isWishlisted
-                ? "fill-red-500 text-red-500"
-                : "text-gray-700"
+              isWishlisted ? "fill-red-500 text-red-500" : "text-gray-700"
             }
           />
         </button>
@@ -61,10 +74,7 @@ const ProductCard = ({
         </button>
 
         <div className="flex items-center gap-1">
-          <Star
-            size={15}
-            className="fill-yellow-400 text-yellow-400"
-          />
+          <Star size={15} className="fill-yellow-400 text-yellow-400" />
           <span className="text-sm text-gray-600 dark:text-gray-300">
             {product.rating}
           </span>
@@ -84,7 +94,7 @@ const ProductCard = ({
 
         <button
           type="button"
-          onClick={() => onAddToCart?.(product)}
+          onClick={handleAddToCart}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-sm font-medium text-white transition hover:bg-purple-700 dark:bg-white dark:text-black"
         >
           <ShoppingBag size={17} />
